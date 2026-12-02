@@ -87,11 +87,7 @@ export default function StudioHighlights({ revealed }: { revealed: boolean }) {
         <div style={{ padding: "22px 24px", fontSize: "15px", lineHeight: "1.85" }}>
           <Section command="cat focus.md">
             Shipping{" "}
-            <span style={{ color: VIOLET, fontWeight: 600 }}>apps, web apps &amp; personalised software</span>,
-            orchestrating{" "}
-            <span style={{ color: VIOLET, fontWeight: 600 }}>agentic workflows</span>, and{" "}
-            <span style={{ color: VIOLET, fontWeight: 600 }}>consulting</span>{" "}
-            for teams working with AI.
+            <span style={{ color: VIOLET, fontWeight: 600 }}>apps, web apps &amp; personalised software</span>.
           </Section>
 
           <Section command="cat currently-reading.md">

@@ -54,7 +54,17 @@ function BurstIcon() {
   );
 }
 
+function ProductsIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8Z" />
+      <path d="M12 12 20 7.4M12 12 4 7.4M12 12v9.2" />
+    </svg>
+  );
+}
+
 const SECTIONS = [
+  { href: "/studio/products", label: "Products", Icon: ProductsIcon },
   { href: "/studio/blog", label: "Blogs", Icon: BulbIcon },
   { href: "/studio/books", label: "Library", Icon: StackedBooksIcon },
   { href: "/studio/extras", label: "Extras", Icon: BurstIcon },
