@@ -80,6 +80,296 @@
   animation: glitch 6s ease-in-out infinite, glowPulse 3s ease-in-out infinite;
 }
 
+/* ── Oval Studio cyberpunk monolith glitch animations ── */
+@keyframes monolithLeftIn {
+  0% {
+    opacity: 0;
+    transform: translate(-18px, 10px) skewX(-16deg) scaleY(1.1);
+    clip-path: inset(76% 0 0 0);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(9px, -4px) skewX(12deg);
+    clip-path: inset(40% 0 18% 0);
+  }
+  26% {
+    opacity: 0.25;
+    transform: translate(-12px, 3px) skewX(-9deg);
+    clip-path: inset(12% 0 46% 0);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(6px, -2px) skewX(6deg);
+    clip-path: inset(0% 0 26% 0);
+  }
+  52% {
+    opacity: 0.72;
+    transform: translate(-5px, 2px) skewX(-4deg);
+    clip-path: inset(16% 0 0% 0);
+  }
+  68% {
+    opacity: 1;
+    transform: translate(3px, -1px) skewX(2deg);
+    clip-path: inset(0 0 0 0);
+  }
+  84% {
+    opacity: 0.92;
+    transform: translate(-1.5px, 0) skewX(-0.8deg);
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes monolithRightIn {
+  0% {
+    opacity: 0;
+    transform: translate(18px, -10px) skewX(16deg) scaleY(1.1);
+    clip-path: inset(0 0 76% 0);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-9px, 4px) skewX(-12deg);
+    clip-path: inset(20% 0 38% 0);
+  }
+  28% {
+    opacity: 0.25;
+    transform: translate(12px, -3px) skewX(9deg);
+    clip-path: inset(48% 0 8% 0);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(-6px, 2px) skewX(-6deg);
+    clip-path: inset(22% 0 0% 0);
+  }
+  56% {
+    opacity: 0.72;
+    transform: translate(5px, -2px) skewX(4deg);
+    clip-path: inset(0% 0 14% 0);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-3px, 1px) skewX(-2deg);
+    clip-path: inset(0 0 0 0);
+  }
+  85% {
+    opacity: 0.92;
+    transform: translate(1.5px, 0) skewX(0.8deg);
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes monolithGhostCyan {
+  0% {
+    opacity: 0;
+    transform: translate(-16px, 0);
+    clip-path: inset(55% 0 15% 0);
+  }
+  18% {
+    opacity: 0.85;
+    transform: translate(-11px, -3px) skewX(-10deg);
+    clip-path: inset(14% 0 54% 0);
+  }
+  36% {
+    opacity: 0.7;
+    transform: translate(8px, 2px) skewX(8deg);
+    clip-path: inset(58% 0 12% 0);
+  }
+  58% {
+    opacity: 0.55;
+    transform: translate(-6px, 0) skewX(-4deg);
+    clip-path: inset(26% 0 38% 0);
+  }
+  78% {
+    opacity: 0.25;
+    transform: translate(-3px, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes monolithGhostMagenta {
+  0% {
+    opacity: 0;
+    transform: translate(16px, 0);
+    clip-path: inset(15% 0 55% 0);
+  }
+  20% {
+    opacity: 0.85;
+    transform: translate(11px, 3px) skewX(10deg);
+    clip-path: inset(52% 0 16% 0);
+  }
+  40% {
+    opacity: 0.65;
+    transform: translate(-8px, -2px) skewX(-7deg);
+    clip-path: inset(10% 0 60% 0);
+  }
+  62% {
+    opacity: 0.5;
+    transform: translate(6px, 1px) skewX(4deg);
+    clip-path: inset(40% 0 22% 0);
+  }
+  80% {
+    opacity: 0.2;
+    transform: translate(3px, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes monolithRiftPulse {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+  35% {
+    opacity: 1;
+    transform: scaleY(1.04);
+  }
+  70% {
+    opacity: 0.45;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.95);
+  }
+}
+
+@keyframes monolithScanSweep {
+  0% {
+    opacity: 0;
+    transform: translateY(-62px);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(62px);
+  }
+}
+
+@keyframes monolithIdleShimmer {
+  0%, 88%, 100% {
+    transform: none;
+    filter: drop-shadow(0 0 14px rgba(136, 99, 251, 0.32));
+  }
+  90% {
+    transform: translateX(-2px) skewX(-1.5deg);
+    filter: drop-shadow(-3px 0 0 rgba(0, 255, 229, 0.65)) drop-shadow(3px 0 0 rgba(255, 45, 148, 0.65));
+  }
+  91.5% {
+    transform: translateX(2.5px) skewX(1.5deg);
+    filter: drop-shadow(3px 0 0 rgba(0, 255, 229, 0.55)) drop-shadow(-3px 0 0 rgba(255, 45, 148, 0.55));
+  }
+  93% {
+    transform: translateX(-1px);
+    filter: drop-shadow(0 0 18px rgba(148, 97, 247, 0.5));
+  }
+  94.5% {
+    transform: none;
+    filter: drop-shadow(0 0 14px rgba(136, 99, 251, 0.32));
+  }
+}
+
+@keyframes welcomeGlitchSnap {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) skewX(-6deg);
+    text-shadow: -4px 0 #00ffe5, 4px 0 #ff2d94;
+  }
+  30% {
+    opacity: 0.9;
+    transform: translateX(4px) skewX(4deg);
+    text-shadow: 3px 0 #ff2d94, -3px 0 #00ffe5;
+  }
+  55% {
+    opacity: 0.65;
+    transform: translateX(-3px) skewX(-2deg);
+    text-shadow: -2px 0 #00ffe5, 2px 0 #ff2d94;
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(1px);
+    text-shadow: 0 0 22px #9461f788;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    text-shadow: 0 0 18px #9461f760, 0 0 45px #9461f738;
+  }
+}
+
+.monolith-left-in {
+  animation: monolithLeftIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.monolith-right-in {
+  animation: monolithRightIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.monolith-ghost-cyan {
+  animation: monolithGhostCyan 0.58s steps(2, end) forwards;
+}
+
+.monolith-ghost-magenta {
+  animation: monolithGhostMagenta 0.58s steps(2, end) forwards;
+}
+
+.monolith-rift-pulse {
+  transform-origin: center;
+  animation: monolithRiftPulse 0.75s ease-out forwards;
+}
+
+.monolith-scan-sweep {
+  animation: monolithScanSweep 0.6s linear forwards;
+}
+
+.monolith-stage-idle {
+  animation: monolithIdleShimmer 7s ease-in-out infinite;
+}
+
+.studio-title-welcome {
+  animation:
+    welcomeGlitchSnap 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    glitch 6s ease-in-out 0.6s infinite,
+    glowPulse 3s ease-in-out 0.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monolith-left-in,
+  .monolith-right-in,
+  .monolith-ghost-cyan,
+  .monolith-ghost-magenta,
+  .monolith-rift-pulse,
+  .monolith-scan-sweep,
+  .monolith-stage-idle,
+  .studio-title-welcome,
+  .studio-title {
+    animation: none !important;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

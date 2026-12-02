@@ -4,8 +4,8 @@ import StudioBody from "@/components/studio-body";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "My Studio — Anurag",
-  description: "Everything I'm working on — writing, reading, and things I've built.",
+  title: "Oval Studio — Anurag",
+  description: "Welcome to Oval Studio — everything I'm building, writing, and reading.",
 };
 
 export default function WorkPage() {
