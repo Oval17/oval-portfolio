@@ -15,18 +15,19 @@ export type MonolithStage = "idle" | "left" | "right" | "locked";
 interface OvalStudioLogoProps {
   stage: MonolithStage;
   runKey: number;
+  instant?: boolean;
   onReplay?: () => void;
 }
 
 function MonolithLayer({
   path,
   fill,
-  className,
+  className = "",
   shadow,
 }: {
   path: string;
   fill: string;
-  className: string;
+  className?: string;
   shadow?: string;
 }) {
   return (
@@ -49,11 +50,12 @@ function MonolithLayer({
 export default function OvalStudioLogo({
   stage,
   runKey,
+  instant = false,
   onReplay,
 }: OvalStudioLogoProps) {
-  const showLeft = stage === "left" || stage === "right" || stage === "locked";
-  const showRight = stage === "right" || stage === "locked";
-  const isLocked = stage === "locked";
+  const showLeft = instant || stage === "left" || stage === "right" || stage === "locked";
+  const showRight = instant || stage === "right" || stage === "locked";
+  const isLocked = instant || stage === "locked";
 
   return (
     <button
@@ -80,12 +82,12 @@ export default function OvalStudioLogo({
           opacity: isLocked ? 1 : showLeft ? 0.45 : 0,
           filter: "blur(10px)",
           transform: isLocked ? "scale(1.18)" : "scale(0.95)",
-          transition: "opacity 0.6s ease, transform 0.6s ease",
+          transition: instant ? "none" : "opacity 0.6s ease, transform 0.6s ease",
         }}
       />
 
       {/* Horizontal cyber scanline sweeping during monolith boot */}
-      {showLeft && !isLocked && (
+      {!instant && showLeft && !isLocked && (
         <span
           key={`scan-${runKey}-${stage}`}
           aria-hidden="true"
@@ -101,8 +103,11 @@ export default function OvalStudioLogo({
       {/* Subtle cyber corner brackets framing the monolith stage */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-1 transition-opacity duration-500"
-        style={{ opacity: showLeft ? 0.45 : 0 }}
+        className="pointer-events-none absolute inset-1"
+        style={{
+          opacity: showLeft ? 0.45 : 0,
+          transition: instant ? "none" : "opacity 0.5s ease",
+        }}
       >
         <span
           className="absolute top-0 left-0 w-2.5 h-2.5"
@@ -147,20 +152,24 @@ export default function OvalStudioLogo({
         {/* ── Monolith 1: Left Lavender Block (#dcd1fe) ── */}
         {showLeft && (
           <>
-            <MonolithLayer
-              path={LEFT_MONOLITH_PATH}
-              fill={CYAN_GLITCH}
-              className="monolith-ghost-cyan"
-            />
-            <MonolithLayer
-              path={LEFT_MONOLITH_PATH}
-              fill={MAGENTA_GLITCH}
-              className="monolith-ghost-magenta"
-            />
+            {!instant && (
+              <>
+                <MonolithLayer
+                  path={LEFT_MONOLITH_PATH}
+                  fill={CYAN_GLITCH}
+                  className="monolith-ghost-cyan"
+                />
+                <MonolithLayer
+                  path={LEFT_MONOLITH_PATH}
+                  fill={MAGENTA_GLITCH}
+                  className="monolith-ghost-magenta"
+                />
+              </>
+            )}
             <MonolithLayer
               path={LEFT_MONOLITH_PATH}
               fill={LEFT_COLOR}
-              className="monolith-left-in"
+              className={instant ? "" : "monolith-left-in"}
               shadow="drop-shadow(0 0 10px rgba(136, 99, 251, 0.3))"
             />
           </>
@@ -169,27 +178,31 @@ export default function OvalStudioLogo({
         {/* ── Monolith 2: Right Electric-Violet Block (#8863fb) ── */}
         {showRight && (
           <>
-            <MonolithLayer
-              path={RIGHT_MONOLITH_PATH}
-              fill={CYAN_GLITCH}
-              className="monolith-ghost-cyan"
-            />
-            <MonolithLayer
-              path={RIGHT_MONOLITH_PATH}
-              fill={MAGENTA_GLITCH}
-              className="monolith-ghost-magenta"
-            />
+            {!instant && (
+              <>
+                <MonolithLayer
+                  path={RIGHT_MONOLITH_PATH}
+                  fill={CYAN_GLITCH}
+                  className="monolith-ghost-cyan"
+                />
+                <MonolithLayer
+                  path={RIGHT_MONOLITH_PATH}
+                  fill={MAGENTA_GLITCH}
+                  className="monolith-ghost-magenta"
+                />
+              </>
+            )}
             <MonolithLayer
               path={RIGHT_MONOLITH_PATH}
               fill={RIGHT_COLOR}
-              className="monolith-right-in"
+              className={instant ? "" : "monolith-right-in"}
               shadow="drop-shadow(0 0 14px rgba(136, 99, 251, 0.5))"
             />
           </>
         )}
 
         {/* ── Center energy rift flash when both monoliths lock in ── */}
-        {isLocked && (
+        {!instant && isLocked && (
           <div
             aria-hidden="true"
             className="monolith-rift-pulse pointer-events-none absolute top-1 bottom-1 left-1/2 -translate-x-1/2 w-[2px] rounded-full"

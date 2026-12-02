@@ -21,7 +21,7 @@ export const experience = [
     type: "Vibing",
     period: "Dec 2026 - Present",
     description:
-      "Building apps, web apps, and personalised software end to end. Orchestrating agentic workflows that put AI to real work, and consulting teams on shipping it.",
+      "Building apps, web apps, and personalised software end to end.",
   },
   {
     company: "TELUS Digital AI",
