@@ -1,231 +1,161 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { VIOLET } from "@/lib/constants";
 import StudioNav from "@/components/studio-nav";
+import OvalStudioLogo, { type MonolithStage } from "@/components/oval-studio-logo";
 
-const LINES = [
-  "$ oval_studio --init",
-  "checking deps ················· [✓]",
-  "loading workspace ············· [✓]",
-  "compiling assets ·············· [✓]",
-  "status ── building in public",
-];
+const WELCOME_PREFIX = "WELCOME TO";
+const GLITCH_CHARS = "▓░█/\\#<>_+*01";
 
-const CHAR_SPEED = 12;   // ms per character
-const LINE_GAP   = 80;   // ms pause between lines
-const INTRO_SEEN_KEY = "oval-studio-intro-seen";
-
-function useTypingSequence(lines: string[], enabled: boolean) {
-  const [rendered, setRendered] = useState<string[]>([]);
-  const [done, setDone] = useState(false);
+function useGlitchDecode(target: string, active: boolean, runKey: number) {
+  const [text, setText] = useState("");
 
   useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
+    if (!active) return;
 
-    async function run() {
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        for (let c = 0; c <= line.length; c++) {
-          if (cancelled) return;
-          setRendered((prev) => {
-            const next = [...prev];
-            next[i] = line.slice(0, c);
-            return next;
-          });
-          await new Promise((r) => setTimeout(r, CHAR_SPEED));
-        }
-        await new Promise((r) => setTimeout(r, LINE_GAP));
-      }
-      if (!cancelled) setDone(true);
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      const t = setTimeout(() => setText(target), 0);
+      return () => clearTimeout(t);
     }
 
-    run();
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled]);
+    let frame = 0;
+    const totalFrames = target.length * 3;
+    const id = setInterval(() => {
+      frame += 1;
+      const lockedCount = Math.floor(frame / 3);
+      const next = target
+        .split("")
+        .map((ch, idx) => {
+          if (ch === " ") return " ";
+          if (idx < lockedCount) return ch;
+          return GLITCH_CHARS[(frame + idx * 5) % GLITCH_CHARS.length];
+        })
+        .join("");
 
-  return { rendered, done };
+      setText(next);
+      if (frame >= totalFrames) {
+        setText(target);
+        clearInterval(id);
+      }
+    }, 28);
+
+    return () => clearInterval(id);
+  }, [target, active, runKey]);
+
+  return active ? text : "";
 }
 
-const FADE_OUT_MS = 600;
-
 export default function StudioHero({ onRevealed }: { onRevealed?: () => void }) {
-  const [skipIntro, setSkipIntro] = useState<boolean | null>(null);
-  const { rendered, done } = useTypingSequence(LINES, skipIntro === false);
-  const [terminalFading, setTerminalFading] = useState(false);
-  const [terminalGone, setTerminalGone] = useState(false);
-  const [showTitle, setShowTitle] = useState(false);
+  const [stage, setStage] = useState<MonolithStage>("idle");
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [runKey, setRunKey] = useState(0);
+
+  const decodedPrefix = useGlitchDecode(WELCOME_PREFIX, showWelcome, runKey);
 
   useEffect(() => {
-    setSkipIntro(sessionStorage.getItem(INTRO_SEEN_KEY) === "1");
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      const t = setTimeout(() => {
+        setStage("locked");
+        setShowWelcome(true);
+        onRevealed?.();
+      }, 0);
+      return () => clearTimeout(t);
+    }
+
+    // 1. First monolith glitches in
+    const tLeft = setTimeout(() => setStage("left"), 100);
+    // 2. Second monolith glitches in after the first settles
+    const tRight = setTimeout(() => setStage("right"), 740);
+    // 3. Both monoliths lock in & reveal "Welcome to Oval Studio"
+    const tLock = setTimeout(() => {
+      setStage("locked");
+      setShowWelcome(true);
+    }, 1360);
+    // 4. Reveal studio highlights underneath
+    const tBody = setTimeout(() => {
+      onRevealed?.();
+    }, 1620);
+
+    return () => {
+      clearTimeout(tLeft);
+      clearTimeout(tRight);
+      clearTimeout(tLock);
+      clearTimeout(tBody);
+    };
+  }, [runKey, onRevealed]);
+
+  const handleReplay = useCallback(() => {
+    setStage("idle");
+    setShowWelcome(false);
+    setRunKey((k) => k + 1);
   }, []);
 
-  useEffect(() => {
-    if (skipIntro !== true) return;
-    setTerminalGone(true);
-    setShowTitle(true);
-  }, [skipIntro]);
-
-  useEffect(() => {
-    if (!done) return;
-    const t = setTimeout(() => setTerminalFading(true), 500);
-    return () => clearTimeout(t);
-  }, [done]);
-
-  useEffect(() => {
-    if (!terminalFading) return;
-    const t = setTimeout(() => setTerminalGone(true), FADE_OUT_MS);
-    return () => clearTimeout(t);
-  }, [terminalFading]);
-
-  useEffect(() => {
-    if (!terminalGone) return;
-    const t = setTimeout(() => setShowTitle(true), 30);
-    return () => clearTimeout(t);
-  }, [terminalGone]);
-
-  useEffect(() => {
-    if (!showTitle) return;
-    sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-    onRevealed?.();
-  }, [showTitle, onRevealed]);
-
-  const activeLine = rendered.length - 1;
-  const activeLineComplete =
-    rendered[activeLine] !== undefined &&
-    rendered[activeLine].length === LINES[activeLine]?.length;
-
   return (
-    <div className="py-10" style={{ fontFamily: "var(--font-geist-mono)" }}>
-      {/* ── Terminal window ── */}
-      {skipIntro === false && !terminalGone && (
-        <div
-          style={{
-            background: "var(--bg)",
-            border: `1px solid ${VIOLET}30`,
-            borderRadius: "6px",
-            overflow: "hidden",
-            boxShadow: `0 0 24px ${VIOLET}14, inset 0 0 12px ${VIOLET}06`,
-            marginBottom: "40px",
-            opacity: terminalFading ? 0 : 1,
-            transform: terminalFading ? "translateY(-10px) scale(0.98)" : "none",
-            transition: `opacity ${FADE_OUT_MS}ms ease, transform ${FADE_OUT_MS}ms ease`,
-          }}
-        >
-          {/* title bar */}
-          <div
-            style={{
-              background: `${VIOLET}12`,
-              borderBottom: `1px solid ${VIOLET}20`,
-              padding: "7px 14px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
-          >
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: `${VIOLET}40`, display: "inline-block" }} />
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: `${VIOLET}28`, display: "inline-block" }} />
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: `${VIOLET}18`, display: "inline-block" }} />
+    <div
+      className="pt-8 pb-8 flex flex-col items-center text-center"
+      style={{ fontFamily: "var(--font-geist-mono)" }}
+    >
+      {/* ── Twin-monolith cyberpunk glitch logo at the top of the page ── */}
+      <OvalStudioLogo stage={stage} runKey={runKey} onReplay={handleReplay} />
+
+      {/* ── "Welcome to Oval Studio" reveal ── */}
+      <div
+        className="mt-6 min-h-[78px] flex flex-col items-center justify-center"
+        style={{
+          opacity: showWelcome ? 1 : 0,
+          transition: "opacity 0.25s ease",
+        }}
+      >
+        {showWelcome && (
+          <h1 className="m-0 flex flex-col items-center">
             <span
+              className="text-xs sm:text-sm uppercase tracking-[0.32em] mb-3"
               style={{
-                marginLeft: "auto",
-                fontSize: "9px",
-                letterSpacing: "0.12em",
-                color: VIOLET,
-                opacity: 0.45,
+                color: "var(--text-2)",
+                fontFamily: "var(--font-geist-mono)",
               }}
             >
-              oval_studio — zsh — 80×24
+              <span style={{ color: "#00ffe5", opacity: 0.75, marginRight: "8px" }}>
+                {"//"}
+              </span>
+              {decodedPrefix}
             </span>
-          </div>
-
-          {/* terminal body */}
-          <div style={{ padding: "16px 20px", minHeight: "140px" }}>
-            {rendered.map((text, i) => {
-              const isFirst = i === 0;
-              const isLast  = i === LINES.length - 1;
-              return (
-                <div
-                  key={i}
-                  style={{
-                    fontSize: "12px",
-                    lineHeight: "1.7",
-                    color: isFirst
-                      ? "var(--text-2)"
-                      : isLast
-                      ? VIOLET
-                      : "var(--text-2)",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <span>{text}</span>
-                  {/* blinking cursor only on the actively-typing line */}
-                  {i === activeLine && !activeLineComplete && (
-                    <span
-                      style={{
-                        display: "inline-block",
-                        width: "7px",
-                        height: "13px",
-                        background: VIOLET,
-                        marginLeft: "1px",
-                        animation: "blink 0.75s step-end infinite",
-                        verticalAlign: "middle",
-                      }}
-                    />
-                  )}
-                  {/* idle cursor after last line is done */}
-                  {done && i === LINES.length - 1 && (
-                    <span
-                      style={{
-                        display: "inline-block",
-                        width: "7px",
-                        height: "13px",
-                        background: VIOLET,
-                        marginLeft: "1px",
-                        animation: "blink 1.1s step-end infinite",
-                        opacity: 0.6,
-                        verticalAlign: "middle",
-                      }}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* ── Title ── */}
-      {terminalGone && (
-        <div
-          style={{
-            opacity: showTitle ? 1 : 0,
-            transform: showTitle ? "translateY(0)" : "translateY(14px)",
-            transition: "opacity 0.9s ease, transform 0.9s ease",
-            textAlign: "center",
-          }}
-        >
-          <StudioNav />
-
-          <h1
-            className={showTitle ? "studio-title" : ""}
-            style={{
-              color: VIOLET,
-              fontSize: "clamp(18px, 5vw, 42px)",
-              letterSpacing: "0.12em",
-              lineHeight: 1.4,
-              margin: 0,
-              fontFamily: "var(--font-press-start)",
-              fontWeight: 400,
-              marginTop: "28px",
-            }}
-          >
-            OVAL STUDIO
+            <span
+              className="studio-title-welcome"
+              style={{
+                color: VIOLET,
+                fontSize: "clamp(18px, 5vw, 40px)",
+                letterSpacing: "0.12em",
+                lineHeight: 1.4,
+                fontFamily: "var(--font-press-start)",
+                fontWeight: 400,
+              }}
+            >
+              OVAL STUDIO
+            </span>
           </h1>
-        </div>
-      )}
+        )}
+      </div>
+
+      {/* ── Studio navigation dock ── */}
+      <div
+        className="mt-5"
+        style={{
+          opacity: showWelcome ? 1 : 0,
+          transform: showWelcome ? "translateY(0)" : "translateY(8px)",
+          transition: "opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s",
+        }}
+      >
+        <StudioNav />
+      </div>
     </div>
   );
 }
