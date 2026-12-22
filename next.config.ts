@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   async redirects() {
-    return [{ source: "/studio/projects", destination: "/studio/extras", permanent: true }];
+    return [
+      { source: "/studio/projects", destination: "/studio/extras", permanent: true },
+      { source: "/studio/products", destination: "/studio", permanent: true },
+    ];
   },
 };
 

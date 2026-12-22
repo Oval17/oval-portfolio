@@ -115,6 +115,18 @@ export const posts = [
   },
 ];
 
+export const products = [
+  {
+    name: "Flow: Subscription Deck",
+    logo: "flow" as const,
+    tagline:
+      "Offline-first iOS subscription tracker with a tactile stacked card deck.",
+    revenue: "$0/mo",
+    revenueHistory: [0, 0, 0, 0, 0, 0],
+    href: "https://getflowdeck.app",
+  },
+];
+
 export const extras = [
   {
     name: "Dice Roller 3D",
