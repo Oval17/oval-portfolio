@@ -120,13 +120,9 @@ export const products = [
     name: "Flow: Subscription Deck",
     logo: "flow" as const,
     tagline:
-      "100% offline iOS subscription tracker with a tactile stacked card deck, billing calendar, and 3-day local renewal alerts.",
-    status: "Live" as const,
-    revenue: "$0",
-    websiteHref: "https://getflowdeck.app",
-    websiteLabel: "getflowdeck.app",
-    appStoreHref:
-      "https://apps.apple.com/us/app/flow-subscription-deck/id6845914365",
+      "Offline-first iOS subscription tracker with a tactile stacked card deck.",
+    revenue: "$0/mo",
+    href: "https://getflowdeck.app",
   },
 ];
 
