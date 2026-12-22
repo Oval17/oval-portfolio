@@ -48,6 +48,91 @@ function ExternalArrow() {
   );
 }
 
+function RevenueSparkline({
+  data,
+  id,
+}: {
+  data: readonly number[];
+  id: string;
+}) {
+  const width = 480;
+  const height = 36;
+  const padY = 6;
+  const bottomY = height - 2;
+  const points = data.length >= 2 ? data : [0, 0];
+  const maxVal = Math.max(...points);
+
+  const coords = points.map((val, i) => {
+    const x = (i / (points.length - 1)) * width;
+    const y =
+      maxVal === 0
+        ? height - 10
+        : padY + (1 - val / maxVal) * (height - padY * 2 - 4);
+    return { x, y };
+  });
+
+  const solidCoords = coords.slice(0, -1);
+  const lastTwo = coords.slice(-2);
+
+  const solidLine = solidCoords
+    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(" ");
+
+  const dashedTail = `M ${lastTwo[0].x.toFixed(1)} ${lastTwo[0].y.toFixed(1)} L ${lastTwo[1].x.toFixed(1)} ${lastTwo[1].y.toFixed(1)}`;
+
+  const areaPath =
+    coords
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ") + ` L ${width} ${bottomY} L 0 ${bottomY} Z`;
+
+  const gradId = `rev-grad-${id.replace(/[^a-z0-9]/gi, "").toLowerCase()}`;
+
+  return (
+    <div className="mt-3">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="w-full h-9 block overflow-visible"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={VIOLET} stopOpacity="0.16" />
+            <stop offset="100%" stopColor={VIOLET} stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+
+        {/* Subtle shaded area beneath the line */}
+        <path d={areaPath} fill={`url(#${gradId})`} />
+
+        {/* Solid historical revenue curve */}
+        <path
+          d={solidLine}
+          fill="none"
+          stroke={VIOLET}
+          strokeOpacity="0.7"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {/* Dashed current-month trailing segment */}
+        <path
+          d={dashedTail}
+          fill="none"
+          stroke={VIOLET}
+          strokeOpacity="0.45"
+          strokeWidth="1.6"
+          strokeDasharray="4 4"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export default function ProductsList({
   headingAs = "h2",
 }: {
@@ -77,7 +162,7 @@ export default function ProductsList({
               background: "var(--bg)",
             }}
           >
-            <div className="flex items-center justify-between gap-3 mb-2.5">
+            <div className="flex items-center justify-between gap-3 mb-2">
               <div className="flex items-center gap-3 min-w-0">
                 <FlowCrest />
                 <span
@@ -114,6 +199,8 @@ export default function ProductsList({
             >
               {product.tagline}
             </p>
+
+            <RevenueSparkline data={product.revenueHistory} id={product.name} />
           </a>
         ))}
       </div>
