@@ -1,8 +1,14 @@
 "use client";
-import ProductsList from "@/components/products-list";
+import ProductsList, { type ProductItem } from "@/components/products-list";
 import { VIOLET } from "@/lib/constants";
 
-export default function StudioHighlights({ revealed }: { revealed: boolean }) {
+export default function StudioHighlights({
+  revealed,
+  products,
+}: {
+  revealed: boolean;
+  products?: readonly ProductItem[];
+}) {
   return (
     <div
       style={{
@@ -57,7 +63,7 @@ export default function StudioHighlights({ revealed }: { revealed: boolean }) {
       </div>
 
       {/* Products directly on /studio front page */}
-      <ProductsList headingAs="h2" />
+      <ProductsList headingAs="h2" items={products} />
     </div>
   );
 }
