@@ -1,5 +1,14 @@
-import { products } from "@/lib/data";
+import { products as defaultProducts } from "@/lib/data";
 import { VIOLET } from "@/lib/constants";
+
+export interface ProductItem {
+  name: string;
+  logo: "flow";
+  tagline: string;
+  revenue: string;
+  revenueHistory: readonly number[];
+  href: string;
+}
 
 function FlowCrest() {
   return (
@@ -135,8 +144,10 @@ function RevenueSparkline({
 
 export default function ProductsList({
   headingAs = "h2",
+  items = defaultProducts,
 }: {
   headingAs?: "h1" | "h2";
+  items?: readonly ProductItem[];
 }) {
   const Heading = headingAs;
 
@@ -150,7 +161,7 @@ export default function ProductsList({
       </Heading>
 
       <div className="space-y-3">
-        {products.map((product) => (
+        {items.map((product) => (
           <a
             key={product.name}
             href={product.href}
